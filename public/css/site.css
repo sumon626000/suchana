@@ -380,6 +380,10 @@ html[data-theme="dark"][data-accent="orange"]{--green:#e07a2e;--green-soft:#2a16
   box-shadow:0 22px 46px -26px rgba(16,24,40,.40);
   transform:translateY(-4px);
 }
+.branch-card--clickable{cursor:pointer}
+.branch-map-link{display:block;color:inherit;text-decoration:none}
+.branch-map-link:hover .branch-icon{background:var(--green);color:#fff}
+.branch-map-hint{font-size:12px;font-weight:700;color:var(--green);margin:-4px 0 12px}
 .course-card{
   border:1px solid var(--line)!important;
   border-radius:20px!important;

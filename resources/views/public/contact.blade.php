@@ -27,10 +27,18 @@
           <div class="branch-name" data-bn="আমাদের ব্রাঞ্চসমূহ" data-en="Our Branches">আমাদের ব্রাঞ্চসমূহ</div>
           <div class="mt-2">
             @foreach ($branches as $branch)
+              @php $mapLink = $branch->mapLink(); @endphp
               <div style="padding:10px 0;border-bottom:1px solid var(--line)">
-                <strong>{{ $branch->name_bn }}</strong>
+                @if ($mapLink)
+                  <a href="{{ $mapLink }}" target="_blank" rel="noopener noreferrer" style="font-weight:700;color:inherit">{{ $branch->name_bn }}</a>
+                @else
+                  <strong>{{ $branch->name_bn }}</strong>
+                @endif
                 <div class="muted" style="font-size:13px">{{ $branch->address }}</div>
-                @if ($branch->phone)<div class="muted" style="font-size:13px">{{ $branch->phone }}</div>@endif
+                @if ($branch->phone)<div class="muted" style="font-size:13px"><a href="tel:{{ preg_replace('/\s+/', '', $branch->phone) }}">{{ $branch->phone }}</a></div>@endif
+                @if ($mapLink)
+                  <div style="margin-top:4px"><a href="{{ $mapLink }}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:600;color:var(--green)">ম্যাপে দেখুন →</a></div>
+                @endif
               </div>
             @endforeach
           </div>
