@@ -14,16 +14,8 @@ class AuthController extends Controller
 {
     public function showRegister(): View|RedirectResponse
     {
-        if (Auth::check()) {
-            $user = Auth::user();
-            if ($user->isAdmin()) {
-                return redirect()->route('home')->with(
-                    'error',
-                    'অ্যাডমিন সেশন চালু আছে। ইউজার রেজিস্ট্রেশনের জন্য আগে লগআউট করুন, অথবা /admin ব্যবহার করুন।'
-                );
-            }
-
-            return redirect()->intended($this->redirectPathFor($user));
+        if (Auth::guard('web')->check()) {
+            return redirect()->intended($this->redirectPathFor(Auth::guard('web')->user()));
         }
 
         return view('auth.register');
@@ -53,7 +45,7 @@ class AuthController extends Controller
             'role' => 'student',
         ]);
 
-        Auth::login($user);
+        Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
         app(TransactionalMailer::class)->userRegistered($user);
@@ -64,13 +56,8 @@ class AuthController extends Controller
 
     public function showLogin(): View|RedirectResponse
     {
-        if (Auth::check()) {
-            $user = Auth::user();
-            if ($user->isAdmin()) {
-                return redirect()->route('admin.dashboard');
-            }
-
-            return redirect()->intended($this->redirectPathFor($user));
+        if (Auth::guard('web')->check()) {
+            return redirect()->intended($this->redirectPathFor(Auth::guard('web')->user()));
         }
 
         return view('auth.login');
@@ -98,11 +85,11 @@ class AuthController extends Controller
 
         if ($user->role === 'admin') {
             return back()->withInput()->withErrors([
-                'login' => 'অ্যাডমিন লগইনের জন্য আলাদা পেজ ব্যবহার করুন: /admin/login',
+                'login' => 'অ্যাডমিন লগইনের জন্য আলাদা পেজ ব্যবহার করুন: '.route('admin.login'),
             ]);
         }
 
-        Auth::login($user, $request->boolean('remember'));
+        Auth::guard('web')->login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
         return redirect()->intended($this->redirectPathFor($user));
@@ -110,8 +97,8 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        Auth::logout();
-        $request->session()->invalidate();
+        Auth::guard('web')->logout();
+        // Do not invalidate the whole session — keep admin login alive.
         $request->session()->regenerateToken();
 
         return redirect()->route('home');
@@ -120,7 +107,6 @@ class AuthController extends Controller
     private function redirectPathFor(User $user): string
     {
         return match ($user->role) {
-            'admin' => route('admin.dashboard'),
             'trainer' => route('trainer.dashboard'),
             default => route('student.dashboard'),
         };

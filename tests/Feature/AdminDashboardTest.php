@@ -47,12 +47,12 @@ class AdminDashboardTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->actingAs($admin)->get(route('admin.dashboard'));
+        $response = $this->actingAs($admin, 'admin')->get(route('admin.dashboard'));
         $response->assertOk();
         $response->assertSee('ড্যাশবোর্ড', false);
         $response->assertSee('Test Student', false);
 
-        $legacy = $this->actingAs($admin)->get('/admin');
+        $legacy = $this->actingAs($admin, 'admin')->get('/admin');
         $legacy->assertRedirect(route('admin.dashboard'));
     }
 }

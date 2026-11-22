@@ -35,7 +35,7 @@ class WhatsappLinkTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->actingAs($admin)->post(route('admin.settings.update'), [
+        $response = $this->actingAs($admin, 'admin')->post(route('admin.settings.update'), [
             'site_name' => 'Suchana',
             'site_name_bn' => 'সুচনা',
             'theme_color' => 'sky',

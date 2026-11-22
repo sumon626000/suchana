@@ -109,7 +109,7 @@ class TransactionalMailTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->post(route('admin.applications.status', $application), [
                 'status' => 'approved',
             ])
@@ -172,7 +172,7 @@ class TransactionalMailTest extends TestCase
             'email' => 'inactive@example.com',
         ]);
 
-        $this->actingAs($admin)->post(route('admin.notices.store'), [
+        $this->actingAs($admin, 'admin')->post(route('admin.notices.store'), [
             'title_bn' => 'ভর্তি শুরু',
             'title_en' => 'Admission Open',
             'body_bn' => 'আগামী সপ্তাহে ভর্তি শুরু হবে।',

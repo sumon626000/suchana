@@ -60,7 +60,7 @@
             ['admin.notifications.index', 'নোটিফিকেশন', 'Notifications', '✎'],
             ['admin.backups.index', 'ব্যাকআপ', 'Backups', '⟲'],
             ['admin.support.index', 'সহায়তা বার্তা', 'Support', '✆'],
-            ['admin.profile.password.edit', 'পাসওয়ার্ড', 'Password', '⚿'],
+            ['admin.profile.password.edit', 'অ্যাকাউন্ট', 'Account', '⚿'],
             ['admin.settings.index', 'সেটিংস', 'Settings', '⚙'],
           ]],
         ];
@@ -82,10 +82,10 @@
 
     <div class="admin-side-foot">
       <div class="admin-user">
-        <div class="admin-avatar">{{ mb_substr(auth()->user()->name ?? 'A', 0, 1) }}</div>
+        <div class="admin-avatar">{{ mb_substr(auth('admin')->user()->name ?? 'A', 0, 1) }}</div>
         <div class="admin-user-text">
-          <div class="admin-user-name">{{ auth()->user()->name }}</div>
-          <div class="admin-user-role">{{ auth()->user()->role }}</div>
+          <div class="admin-user-name">{{ auth('admin')->user()->name }}</div>
+          <div class="admin-user-role">{{ auth('admin')->user()->role }}</div>
         </div>
       </div>
       <form method="POST" action="{{ route('admin.logout') }}">

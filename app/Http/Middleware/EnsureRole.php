@@ -4,26 +4,29 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureRole
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        $user = $request->user();
+        $isAdminArea = $request->is('admin') || $request->is('admin/*');
+        $guard = $isAdminArea ? 'admin' : 'web';
+        $user = Auth::guard($guard)->user();
 
         if (! $user) {
-            return $request->is('admin', 'admin/*')
+            return $isAdminArea
                 ? redirect()->route('admin.login')
                 : redirect()->route('login');
         }
 
         if (! $user->is_active) {
-            auth()->logout();
+            Auth::guard($guard)->logout();
 
-            $loginRoute = $request->is('admin', 'admin/*') ? 'admin.login' : 'login';
-
-            return redirect()->route($loginRoute)->withErrors(['login' => 'Your account is inactive.']);
+            return redirect()
+                ->route($isAdminArea ? 'admin.login' : 'login')
+                ->withErrors(['login' => 'Your account is inactive.']);
         }
 
         if (! in_array($user->role, $roles, true)) {
@@ -31,12 +34,21 @@ class EnsureRole
                 abort(403, 'Unauthorized access.');
             }
 
-            // Keep admin inside /admin and student/user flows on the public site.
-            // Never dump admins into the admin panel when they click a user-panel link.
+            if ($isAdminArea) {
+                Auth::guard('admin')->logout();
+
+                return redirect()->route('admin.login')->withErrors([
+                    'login' => 'শুধুমাত্র অ্যাডমিন অ্যাকাউন্ট দিয়ে অ্যাডমিন প্যানেলে প্রবেশ করা যায়।',
+                ]);
+            }
+
+            // Web area: never send people into /admin from a user-page mismatch.
             if ($user->role === 'admin') {
-                return redirect()->route('home')->with(
+                Auth::guard('web')->logout();
+
+                return redirect()->route('admin.login')->with(
                     'error',
-                    'এটি ইউজার/শিক্ষার্থী পেজ। অ্যাডমিন প্যানেল শুধু /admin থেকে ব্যবহার করুন।'
+                    'অ্যাডমিন অ্যাকাউন্ট শুধু অ্যাডমিন লগইন পেজ দিয়ে ব্যবহার করুন।'
                 );
             }
 
@@ -50,7 +62,7 @@ class EnsureRole
             return redirect()->route('home')->with(
                 'error',
                 $user->role === 'student'
-                    ? 'এই পেজটি শুধু অ্যাডমিন/প্রশিক্ষকদের জন্য।'
+                    ? 'এই পেজটি শুধু প্রশিক্ষকদের জন্য।'
                     : 'আবেদন ফর্মটি শুধু শিক্ষার্থী অ্যাকাউন্টের জন্য। শিক্ষার্থী দিয়ে লগইন করুন।'
             );
         }

@@ -21,16 +21,15 @@
 @php
   $logo1Src = \App\Support\Settings::logoUrl($site['logo_suchana'] ?? '', 'images/logo-suchana.jpg');
   $logo2Src = \App\Support\Settings::logoUrl($site['logo_sfdb'] ?? '', 'images/logo-sfdb.jpg');
-  $authUser = auth()->user();
-  $isAdminUser = $authUser?->isAdmin() ?? false;
+  // Public site uses only the `web` guard — admin sessions stay on /admin.
+  $authUser = auth('web')->user();
   $isTrainerUser = $authUser?->isTrainer() ?? false;
   $isStudentUser = $authUser?->isStudent() ?? false;
-  // Public site keeps student/trainer dashboards separate. Admin only uses /admin.
   $dashUrl = $isStudentUser
       ? route('student.dashboard')
       : ($isTrainerUser ? route('trainer.dashboard') : null);
-  $adminPanelUrl = $isAdminUser ? route('admin.dashboard') : null;
-  $logoutAction = $isAdminUser ? route('admin.logout') : route('logout');
+  $logoutAction = route('logout');
+  $adminSessionActive = auth('admin')->check();
 @endphp
 
 <div class="site-progress" id="siteProgress"></div>
@@ -61,14 +60,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
       </button>
       <button class="icon-btn" id="langToggle" aria-label="Switch language" style="width:auto;padding:0 12px;font-size:12px;font-weight:700">EN</button>
-      @auth
-        @if ($adminPanelUrl)
-          <a href="{{ $adminPanelUrl }}" class="user-chip hide-mobile" title="Admin Panel">
-            <span class="user-chip-avatar">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
-          </a>
-        @elseif ($dashUrl)
-          <a href="{{ $dashUrl }}" class="user-chip hide-mobile" title="{{ auth()->user()->name }}">
-            <span class="user-chip-avatar">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+      @auth('web')
+        @if ($dashUrl)
+          <a href="{{ $dashUrl }}" class="user-chip hide-mobile" title="{{ $authUser->name }}">
+            <span class="user-chip-avatar">{{ mb_substr($authUser->name, 0, 1) }}</span>
           </a>
         @endif
       @endauth
@@ -88,10 +83,8 @@
           <a href="{{ route('terms') }}" data-bn="শর্তাবলী" data-en="Terms &amp; Conditions">শর্তাবলী</a>
           <a href="{{ route('faq') }}" data-bn="সাধারণ প্রশ্নোত্তর" data-en="FAQ">সাধারণ প্রশ্নোত্তর</a>
           <div class="more-menu-sep"></div>
-          @auth
-            @if ($adminPanelUrl)
-              <a href="{{ $adminPanelUrl }}" data-bn="অ্যাডমিন প্যানেল" data-en="Admin Panel">অ্যাডমিন প্যানেল</a>
-            @elseif ($dashUrl)
+          @auth('web')
+            @if ($dashUrl)
               <a href="{{ $dashUrl }}" data-bn="আমার ড্যাশবোর্ড" data-en="My Dashboard">আমার ড্যাশবোর্ড</a>
             @endif
             @if ($isStudentUser)
@@ -115,19 +108,17 @@
   </div>
 
   <nav class="mobile-nav" id="mobileNav" hidden aria-label="Mobile navigation">
-    @auth
-      @php $mnavUser = auth()->user(); $mnavPhoto = $mnavUser->photo ? (str_starts_with($mnavUser->photo, 'http') ? $mnavUser->photo : asset('storage/'.$mnavUser->photo)) : null; @endphp
+    @auth('web')
+      @php $mnavUser = $authUser; $mnavPhoto = $mnavUser->photo ? (str_starts_with($mnavUser->photo, 'http') ? $mnavUser->photo : asset('storage/'.$mnavUser->photo)) : null; @endphp
       <div class="mnav-user">
         <div class="mnav-avatar">
           @if ($mnavPhoto)<img src="{{ $mnavPhoto }}" alt="">@else{{ mb_substr($mnavUser->name, 0, 1) }}@endif
         </div>
         <div class="mnav-user-info">
           <div class="mnav-name">{{ $mnavUser->name }}</div>
-          <div class="mnav-role">{{ '@'.$mnavUser->username }} · {{ $isAdminUser ? 'অ্যাডমিন' : ($isTrainerUser ? 'ট্রেইনার' : 'শিক্ষার্থী') }}</div>
+          <div class="mnav-role">{{ '@'.$mnavUser->username }} · {{ $isTrainerUser ? 'ট্রেইনার' : 'শিক্ষার্থী' }}</div>
         </div>
-        @if ($adminPanelUrl)
-          <a href="{{ $adminPanelUrl }}" class="mnav-user-link" data-bn="অ্যাডমিন →" data-en="Admin →">অ্যাডমিন →</a>
-        @elseif ($dashUrl)
+        @if ($dashUrl)
           <a href="{{ $dashUrl }}" class="mnav-user-link" data-bn="ড্যাশবোর্ড →" data-en="Dashboard →">ড্যাশবোর্ড →</a>
         @endif
       </div>
@@ -158,14 +149,9 @@
     </div>
 
     <div class="mnav-group">
-      <div class="mnav-label" data-bn="{{ $isAdminUser ? 'অ্যাডমিন' : 'আমার অ্যাকাউন্ট' }}" data-en="{{ $isAdminUser ? 'Admin' : 'My Account' }}">{{ $isAdminUser ? 'অ্যাডমিন' : 'আমার অ্যাকাউন্ট' }}</div>
-      @auth
-        @if ($adminPanelUrl)
-          <a class="mnav-link" href="{{ $adminPanelUrl }}">
-            <span class="mnav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg></span>
-            <span data-bn="অ্যাডমিন প্যানেল" data-en="Admin Panel">অ্যাডমিন প্যানেল</span><span class="mnav-arrow">›</span>
-          </a>
-        @elseif ($dashUrl)
+      <div class="mnav-label" data-bn="আমার অ্যাকাউন্ট" data-en="My Account">আমার অ্যাকাউন্ট</div>
+      @auth('web')
+        @if ($dashUrl)
           <a class="mnav-link" href="{{ $dashUrl }}">
             <span class="mnav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg></span>
             <span data-bn="আমার ড্যাশবোর্ড" data-en="My Dashboard">আমার ড্যাশবোর্ড</span><span class="mnav-arrow">›</span>
@@ -226,10 +212,8 @@
       <div>
         <div class="footer-heading" data-bn="শিক্ষার্থী" data-en="Students">শিক্ষার্থী</div>
         <ul class="footer-list">
-          @auth
-            @if ($adminPanelUrl)
-              <li><a href="{{ $adminPanelUrl }}" data-bn="অ্যাডমিন প্যানেল" data-en="Admin Panel">অ্যাডমিন প্যানেল</a></li>
-            @elseif ($dashUrl)
+          @auth('web')
+            @if ($dashUrl)
               <li><a href="{{ $dashUrl }}" data-bn="আমার ড্যাশবোর্ড" data-en="My Dashboard">আমার ড্যাশবোর্ড</a></li>
             @endif
             <li>
@@ -265,9 +249,11 @@
         <a href="{{ route('faq') }}" data-bn="সাধারণ প্রশ্নোত্তর" data-en="FAQ">সাধারণ প্রশ্নোত্তর</a>
       </div>
       <div style="margin-top:6px;font-size:12px">
-        @guest
+        @if ($adminSessionActive)
+          <a href="{{ route('admin.dashboard') }}" style="color:#9fb0c3" data-bn="অ্যাডমিন প্যানেল" data-en="Admin Panel">অ্যাডমিন প্যানেল</a>
+        @else
           <a href="{{ route('admin.login') }}" style="color:#9fb0c3" data-bn="অ্যাডমিন লগইন" data-en="Admin Login">অ্যাডমিন লগইন</a>
-        @endguest
+        @endif
       </div>
     </div>
   </div>

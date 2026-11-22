@@ -124,16 +124,6 @@ body.mnav-open{overflow:hidden}
 .hero-slider-dots{position:absolute;left:0;right:0;bottom:12px;z-index:2;display:flex;justify-content:center;gap:7px}
 .hero-slider-dot{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:rgba(255,255,255,.55);cursor:pointer;transition:width .25s,background .25s}
 .hero-slider-dot.active{width:22px;background:#fff}
-.hero-apply{padding:18px 0 22px;background:linear-gradient(135deg,var(--green-soft),var(--blue-soft));border-top:1px solid color-mix(in srgb,var(--green) 14%,transparent);border-bottom:1px solid color-mix(in srgb,var(--green) 14%,transparent)}
-.hero-apply-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px}
-.hero-apply-title{font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:-.02em;margin:0 0 4px;line-height:1.25}
-.hero-apply-lead{margin:0;color:var(--muted);font-size:15px;max-width:42ch}
-.hero-apply-actions{display:flex;flex-wrap:wrap;gap:10px}
-@media(max-width:640px){
-  .hero-apply{padding:16px 0 18px}
-  .hero-apply-actions{width:100%}
-  .hero-apply-actions .btn{flex:1 1 auto;text-align:center;justify-content:center}
-}
 
 /* Slider */
 .slider-wrap{position:relative}

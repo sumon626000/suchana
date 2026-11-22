@@ -18,7 +18,7 @@ class FlashToastTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->actingAs($admin)->post(route('admin.staff.store'), [
+        $response = $this->actingAs($admin, 'admin')->post(route('admin.staff.store'), [
             'name' => 'Test Officer',
             'designation' => 'Chairman',
             'is_active' => '1',
@@ -28,7 +28,7 @@ class FlashToastTest extends TestCase
         $response->assertRedirect(route('admin.staff.index'));
         $response->assertSessionHas('success');
 
-        $follow = $this->actingAs($admin)->get(route('admin.staff.index'));
+        $follow = $this->actingAs($admin, 'admin')->get(route('admin.staff.index'));
         $follow->assertOk();
         $follow->assertSee('flash-toast--success', false);
         $follow->assertSee('কর্তৃপক্ষ যোগ হয়েছে।', false);
@@ -43,7 +43,7 @@ class FlashToastTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->actingAs($admin)
+        $response = $this->actingAs($admin, 'admin')
             ->from(route('admin.staff.create'))
             ->followingRedirects()
             ->post(route('admin.staff.store'), [

@@ -25,7 +25,7 @@ class LogoUploadTest extends TestCase
         $suchana = UploadedFile::fake()->image('suchana-logo.png', 400, 400);
         $sfdb = UploadedFile::fake()->image('sfdb-logo.jpg', 600, 300);
 
-        $response = $this->actingAs($admin)->post(route('admin.settings.update'), [
+        $response = $this->actingAs($admin, 'admin')->post(route('admin.settings.update'), [
             'site_name' => 'Suchana',
             'site_name_bn' => 'সুচনা',
             'theme_color' => 'sky',

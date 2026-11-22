@@ -24,6 +24,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SupportController;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,8 @@ Route::get('/storage/{path}', function (string $path): BinaryFileResponse {
 
     return response()->file($full);
 })->where('path', '.*')->name('storage.fallback');
+
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 
 Route::controller(PublicController::class)->group(function () {
     Route::get('/', 'home')->name('home');
@@ -76,41 +79,16 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// ---- Separate admin authentication (/admin/login) ----
+// ---- Admin auth (separate guard from students/trainers) ----
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AdminAuthController::class, 'login']);
-    Route::post('/logout', [AdminAuthController::class, 'logout'])->middleware('auth')->name('logout');
-});
+    Route::middleware('guest:admin')->group(function () {
+        Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
+        Route::post('/login', [AdminAuthController::class, 'login']);
+    });
 
-Route::middleware('auth')->group(function () {
-    Route::get('/apply', [ApplicationController::class, 'create'])
-        ->middleware('role:student')->name('applications.create');
-    Route::post('/apply', [ApplicationController::class, 'store'])
-        ->middleware('role:student')->name('applications.store');
-    Route::get('/applications/{application}', [ApplicationController::class, 'show'])
-        ->name('applications.show');
+    Route::post('/logout', [AdminAuthController::class, 'logout'])->middleware('auth:admin')->name('logout');
 
-    Route::get('/student', [StudentController::class, 'dashboard'])
-        ->middleware('role:student')->name('student.dashboard');
-    Route::get('/student/profile', [StudentController::class, 'profileForm'])
-        ->middleware('role:student')->name('student.profile');
-    Route::post('/student/profile', [StudentController::class, 'profileUpdate'])
-        ->middleware('role:student')->name('student.profile.update');
-
-    Route::get('/attendance', [AttendanceController::class, 'index'])
-        ->middleware('role:admin,trainer')->name('attendance.index');
-    Route::post('/attendance', [AttendanceController::class, 'store'])
-        ->middleware('role:admin,trainer')->name('attendance.store');
-
-    Route::get('/attendance/qr', [AttendanceController::class, 'qrImage'])
-        ->middleware('role:admin,trainer')->name('attendance.qr');
-    Route::get('/attendance/scan', [AttendanceController::class, 'scanForm'])
-        ->middleware('role:student')->name('attendance.scan');
-    Route::post('/attendance/scan', [AttendanceController::class, 'scanStore'])
-        ->middleware('role:student')->name('attendance.scan.store');
-
-    Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
+    Route::middleware(['auth:admin', 'role:admin'])->group(function () {
         // Use /admin/dashboard — bare /admin can 500 on Hostinger/CDN edge setups.
         Route::get('/dashboard', [AdminHomeController::class, 'index'])->name('dashboard');
         Route::get('/', fn () => redirect()->route('admin.dashboard'));
@@ -146,6 +124,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/certificates/{certificate}', [CertificateController::class, 'destroy'])->name('certificates.destroy');
 
         Route::get('/profile/password', [AdminProfileController::class, 'edit'])->name('profile.password.edit');
+        Route::post('/profile/email', [AdminProfileController::class, 'updateEmail'])->name('profile.email');
         Route::post('/profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password');
 
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
@@ -164,6 +143,35 @@ Route::middleware('auth')->group(function () {
         Route::get('/notifications/{template}/edit', [NotificationController::class, 'edit'])->name('notifications.edit');
         Route::put('/notifications/{template}', [NotificationController::class, 'update'])->name('notifications.update');
     });
+});
+
+// ---- Student / trainer (web guard only) ----
+Route::middleware('auth')->group(function () {
+    Route::get('/apply', [ApplicationController::class, 'create'])
+        ->middleware('role:student')->name('applications.create');
+    Route::post('/apply', [ApplicationController::class, 'store'])
+        ->middleware('role:student')->name('applications.store');
+    Route::get('/applications/{application}', [ApplicationController::class, 'show'])
+        ->name('applications.show');
+
+    Route::get('/student', [StudentController::class, 'dashboard'])
+        ->middleware('role:student')->name('student.dashboard');
+    Route::get('/student/profile', [StudentController::class, 'profileForm'])
+        ->middleware('role:student')->name('student.profile');
+    Route::post('/student/profile', [StudentController::class, 'profileUpdate'])
+        ->middleware('role:student')->name('student.profile.update');
+
+    Route::get('/attendance', [AttendanceController::class, 'index'])
+        ->middleware('role:trainer')->name('attendance.index');
+    Route::post('/attendance', [AttendanceController::class, 'store'])
+        ->middleware('role:trainer')->name('attendance.store');
+
+    Route::get('/attendance/qr', [AttendanceController::class, 'qrImage'])
+        ->middleware('role:trainer')->name('attendance.qr');
+    Route::get('/attendance/scan', [AttendanceController::class, 'scanForm'])
+        ->middleware('role:student')->name('attendance.scan');
+    Route::post('/attendance/scan', [AttendanceController::class, 'scanStore'])
+        ->middleware('role:student')->name('attendance.scan.store');
 
     Route::get('/trainer', fn () => view('trainer.dashboard'))
         ->middleware('role:trainer')->name('trainer.dashboard');

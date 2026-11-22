@@ -38,7 +38,7 @@ class ApplyPageTest extends TestCase
         $response->assertSee('ভর্তির আবেদন', false);
     }
 
-    public function test_admin_clicking_apply_redirects_with_error_not_server_error(): void
+    public function test_admin_on_admin_guard_is_guest_on_apply_page(): void
     {
         $admin = User::factory()->create([
             'username' => 'applyadmin',
@@ -46,9 +46,9 @@ class ApplyPageTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->actingAs($admin)->get(route('applications.create', ['course' => 1]));
+        // Admin session does not count as web login — apply requires student auth.
+        $response = $this->actingAs($admin, 'admin')->get(route('applications.create', ['course' => 1]));
 
-        $response->assertRedirect(route('home'));
-        $response->assertSessionHas('error');
+        $response->assertRedirect(route('login'));
     }
 }

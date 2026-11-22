@@ -25,7 +25,7 @@ class HeroImageUploadTest extends TestCase
         $file1 = UploadedFile::fake()->image('hero-1.jpg', 1200, 800);
         $file2 = UploadedFile::fake()->image('hero-2.jpg', 1200, 800);
 
-        $response = $this->actingAs($admin)->post(route('admin.settings.update'), [
+        $response = $this->actingAs($admin, 'admin')->post(route('admin.settings.update'), [
             'site_name' => 'Suchana',
             'site_name_bn' => 'সুচনা',
             'theme_color' => 'sky',
@@ -73,7 +73,7 @@ class HeroImageUploadTest extends TestCase
             $files[] = UploadedFile::fake()->image("bulk-{$i}.jpg", 1000, 700);
         }
 
-        $response = $this->actingAs($admin)->post(route('admin.settings.update'), [
+        $response = $this->actingAs($admin, 'admin')->post(route('admin.settings.update'), [
             'site_name' => 'Suchana',
             'site_name_bn' => 'সুচনা',
             'theme_color' => 'sky',

@@ -44,7 +44,7 @@ class CertificatePdfUploadTest extends TestCase
 
         $pdf = UploadedFile::fake()->create('Certificate_SHIPA_BEGUM.pdf', 120, 'application/pdf');
 
-        $response = $this->actingAs($admin)->post(route('admin.certificates.store'), [
+        $response = $this->actingAs($admin, 'admin')->post(route('admin.certificates.store'), [
             'user_id' => $student->id,
             'course_id' => $course->id,
             'pdf_file' => $pdf,
@@ -103,7 +103,7 @@ class CertificatePdfUploadTest extends TestCase
 
         $pdf = UploadedFile::fake()->create('nsc.pdf', 80, 'application/pdf');
 
-        $response = $this->actingAs($admin)->post(route('admin.certificates.upload-pdf', $certificate), [
+        $response = $this->actingAs($admin, 'admin')->post(route('admin.certificates.upload-pdf', $certificate), [
             'pdf_file' => $pdf,
         ]);
 

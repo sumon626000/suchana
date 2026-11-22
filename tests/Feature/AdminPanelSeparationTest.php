@@ -26,7 +26,8 @@ class AdminPanelSeparationTest extends TestCase
 
         $response->assertRedirect();
         $response->assertSessionHasErrors('login');
-        $this->assertGuest();
+        $this->assertGuest('web');
+        $this->assertGuest('admin');
     }
 
     public function test_admin_login_rejects_students(): void
@@ -45,7 +46,8 @@ class AdminPanelSeparationTest extends TestCase
 
         $response->assertRedirect();
         $response->assertSessionHasErrors('login');
-        $this->assertGuest();
+        $this->assertGuest('admin');
+        $this->assertGuest('web');
     }
 
     public function test_student_cannot_open_admin_panel(): void
@@ -56,13 +58,14 @@ class AdminPanelSeparationTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->actingAs($student)->get(route('admin.dashboard'));
+        $response = $this->actingAs($student, 'web')->get(route('admin.dashboard'));
 
-        $response->assertRedirect(route('home'));
-        $response->assertSessionHas('error');
+        $response->assertRedirect(route('admin.login'));
+        $this->assertGuest('admin');
+        $this->assertAuthenticatedAs($student, 'web');
     }
 
-    public function test_admin_user_panel_links_stay_on_public_site(): void
+    public function test_admin_cannot_use_student_apply_via_web_guard(): void
     {
         $admin = User::factory()->create([
             'username' => 'nojumpadmin',
@@ -70,11 +73,11 @@ class AdminPanelSeparationTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->actingAs($admin)->get(route('applications.create'));
+        // Admin must not ride the web guard into student pages.
+        $response = $this->actingAs($admin, 'web')->get(route('applications.create'));
 
-        $response->assertRedirect(route('home'));
-        $response->assertSessionHas('error');
-        $response->assertSessionMissing('intended');
+        $response->assertRedirect(route('admin.login'));
+        $this->assertGuest('web');
     }
 
     public function test_admin_login_lands_on_admin_dashboard(): void
@@ -92,10 +95,49 @@ class AdminPanelSeparationTest extends TestCase
         ]);
 
         $response->assertRedirect(route('admin.dashboard'));
-        $this->assertAuthenticatedAs($admin);
+        $this->assertAuthenticatedAs($admin, 'admin');
+        $this->assertGuest('web');
     }
 
-    public function test_public_site_shows_admin_panel_label_not_student_dashboard_for_admin(): void
+    public function test_admin_and_student_can_stay_logged_in_together(): void
+    {
+        $admin = User::factory()->create([
+            'username' => 'dualadmin',
+            'role' => 'admin',
+            'is_active' => true,
+            'password' => 'secret123',
+        ]);
+        $student = User::factory()->create([
+            'username' => 'dualstudent',
+            'role' => 'student',
+            'is_active' => true,
+            'password' => 'secret123',
+        ]);
+
+        $this->post(route('admin.login'), [
+            'login' => $admin->username,
+            'password' => 'secret123',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->post(route('login'), [
+            'login' => $student->username,
+            'password' => 'secret123',
+        ])->assertRedirect(route('student.dashboard'));
+
+        $this->assertAuthenticatedAs($admin, 'admin');
+        $this->assertAuthenticatedAs($student, 'web');
+
+        $this->get(route('admin.dashboard'))->assertOk();
+        $this->get(route('student.dashboard'))->assertOk();
+
+        $this->post(route('logout'))->assertRedirect(route('home'));
+        $this->assertGuest('web');
+        $this->assertAuthenticatedAs($admin, 'admin');
+
+        $this->get(route('admin.dashboard'))->assertOk();
+    }
+
+    public function test_public_site_shows_student_menu_not_admin_chip_when_only_admin_logged_in(): void
     {
         $admin = User::factory()->create([
             'username' => 'siteadmin',
@@ -104,13 +146,14 @@ class AdminPanelSeparationTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->actingAs($admin)->get(route('home'));
+        $response = $this->actingAs($admin, 'admin')->get(route('home'));
 
         $response->assertOk();
         $response->assertSee('অ্যাডমিন প্যানেল', false);
         $response->assertSee(route('admin.dashboard'), false);
         $response->assertDontSee('>আমার ড্যাশবোর্ড<', false);
         $response->assertDontSee(route('student.dashboard'), false);
+        $response->assertSee('লগইন', false);
     }
 
     public function test_student_public_menu_uses_student_dashboard(): void
@@ -121,7 +164,7 @@ class AdminPanelSeparationTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->actingAs($student)->get(route('home'));
+        $response = $this->actingAs($student, 'web')->get(route('home'));
 
         $response->assertOk();
         $response->assertSee('আমার ড্যাশবোর্ড', false);

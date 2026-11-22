@@ -25,7 +25,7 @@ class GalleryUploadTest extends TestCase
 
         $file = UploadedFile::fake()->image('campus.png', 800, 600);
 
-        $response = $this->actingAs($admin)->post(route('admin.gallery.store'), [
+        $response = $this->actingAs($admin, 'admin')->post(route('admin.gallery.store'), [
             'title_bn' => 'ক্যাম্পাস',
             'title_en' => 'Campus',
             'image' => $file,
@@ -59,7 +59,7 @@ class GalleryUploadTest extends TestCase
 
         $file = UploadedFile::fake()->image('cert.jpg', 1000, 700);
 
-        $response = $this->actingAs($admin)->post(route('admin.showcase-certificates.store'), [
+        $response = $this->actingAs($admin, 'admin')->post(route('admin.showcase-certificates.store'), [
             'title_bn' => 'নমুনা সনদ',
             'image' => $file,
             'sort_order' => 0,

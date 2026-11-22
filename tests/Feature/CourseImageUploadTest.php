@@ -23,7 +23,7 @@ class CourseImageUploadTest extends TestCase
 
         $file = UploadedFile::fake()->image('english-course.jpg', 800, 450);
 
-        $response = $this->actingAs($admin)->post(route('admin.courses.store'), [
+        $response = $this->actingAs($admin, 'admin')->post(route('admin.courses.store'), [
             'name_bn' => 'ইংলিশ ফর ওয়ার্ক',
             'name_en' => 'English for Work',
             'level' => 'Level 2',

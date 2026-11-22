@@ -44,19 +44,6 @@
   </div>
 </section>
 
-<section class="hero-apply">
-  <div class="container hero-apply-inner">
-    <div class="hero-apply-copy">
-      <h2 class="hero-apply-title" data-bn="আজই আবেদন করুন" data-en="Apply Today">আজই আবেদন করুন</h2>
-      <p class="hero-apply-lead" data-bn="সরকারি অর্থায়নে বিনামূল্যে প্রশিক্ষণ — সীমিত আসন।" data-en="Free government-funded training — limited seats.">সরকারি অর্থায়নে বিনামূল্যে প্রশিক্ষণ — সীমিত আসন।</p>
-    </div>
-    <div class="hero-apply-actions">
-      <a href="{{ url('/apply') }}" class="btn btn-primary btn-lg" data-bn="আবেদন করুন" data-en="Apply Now">আবেদন করুন</a>
-      <a href="{{ url('/register') }}" class="btn btn-outline btn-lg" data-bn="রেজিস্ট্রেশন করুন" data-en="Register Now">রেজিস্ট্রেশন করুন</a>
-    </div>
-  </div>
-</section>
-
 <div class="marquee" aria-hidden="true">
   <div class="marquee-track">
     @foreach (['সরকারি অর্থায়নে বিনামূল্যে', 'NSDA জাতীয় সনদ', 'দৈনিক উপবৃত্তি', 'চাকরির সুযোগ', '৬৪ জেলার ব্রাঞ্চ', 'অভিজ্ঞ প্রশিক্ষক'] as $tag)
@@ -172,9 +159,10 @@
     <h2 class="section-title" data-bn="আমাদের ব্রাঞ্চসমূহ" data-en="Our Branches">আমাদের ব্রাঞ্চসমূহ</h2>
     <div class="branch-grid mt-4">
       @foreach ($branches as $branch)
+        @php $branchImage = \App\Support\Settings::mediaUrl($branch->image, ''); @endphp
         <div class="branch-card">
-          @if ($branch->image)
-            <div class="branch-photo"><img src="{{ str_starts_with($branch->image, 'http') ? $branch->image : asset('storage/'.$branch->image) }}" alt="{{ $branch->name_bn }}" loading="lazy"></div>
+          @if ($branchImage)
+            <div class="branch-photo"><img src="{{ $branchImage }}" alt="{{ $branch->name_bn }}" loading="lazy"></div>
           @endif
           <div class="branch-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>

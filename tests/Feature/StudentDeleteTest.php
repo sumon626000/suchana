@@ -25,7 +25,7 @@ class StudentDeleteTest extends TestCase
             'name' => 'Delete Me',
         ]);
 
-        $response = $this->actingAs($admin)->delete(route('admin.students.destroy', $student));
+        $response = $this->actingAs($admin, 'admin')->delete(route('admin.students.destroy', $student));
 
         $response->assertRedirect(route('admin.students.index'));
         $response->assertSessionHas('success');

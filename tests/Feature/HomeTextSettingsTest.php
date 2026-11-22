@@ -40,7 +40,7 @@ class HomeTextSettingsTest extends TestCase
             'home_courses_title_en' => 'Test Courses',
         ];
 
-        $response = $this->actingAs($admin)->post(route('admin.settings.update'), $payload);
+        $response = $this->actingAs($admin, 'admin')->post(route('admin.settings.update'), $payload);
 
         $response->assertRedirect();
         $response->assertSessionHas('success');

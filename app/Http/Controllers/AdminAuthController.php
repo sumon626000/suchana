@@ -13,12 +13,8 @@ class AdminAuthController extends Controller
 {
     public function showLogin(): View|RedirectResponse
     {
-        if (Auth::check() && Auth::user()->isAdmin()) {
+        if (Auth::guard('admin')->check()) {
             return redirect()->route('admin.dashboard');
-        }
-
-        if (Auth::check() && ! Auth::user()->isAdmin()) {
-            Auth::logout();
         }
 
         return view('admin.auth.login');
@@ -50,7 +46,7 @@ class AdminAuthController extends Controller
             return back()->withInput()->withErrors(['login' => 'আপনার অ্যাকাউন্ট নিষ্ক্রিয়।']);
         }
 
-        Auth::login($user, $request->boolean('remember'));
+        Auth::guard('admin')->login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
         return redirect()->intended(route('admin.dashboard'));
@@ -58,14 +54,10 @@ class AdminAuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        $role = Auth::user()?->role;
-
-        Auth::logout();
-        $request->session()->invalidate();
+        Auth::guard('admin')->logout();
+        // Do not invalidate the whole session — keep student/trainer (web) login alive.
         $request->session()->regenerateToken();
 
-        return $role === 'admin'
-            ? redirect()->route('admin.login')
-            : redirect()->route('home');
+        return redirect()->route('admin.login');
     }
 }

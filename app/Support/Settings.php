@@ -78,7 +78,8 @@ class Settings
             return $fallback ?? asset('images/logo-sfdb.jpg');
         }
 
-        return $fallback ?? asset('storage/'.$path);
+        // Do not invent /storage/... URLs that 404 on Hostinger without the file.
+        return $fallback ?? '';
     }
 
     public static function logoUrl(?string $path, string $fallbackAsset): string
