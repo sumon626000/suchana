@@ -2,10 +2,25 @@
 <html lang="bn" data-theme="light" data-accent="{{ $site['theme_color'] ?? 'sky' }}">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title', 'সুচনা — মেডিকেল এন্ড টেকনিক্যাল ট্রেনিং ইনস্টিটিউট')</title>
 <meta name="description" content="@yield('meta', 'সুচনা মেডিকেল এন্ড টেকনিক্যাল ট্রেনিং ইনস্টিটিউট (SMTTI) — সরকারি অর্থায়নে বিনামূল্যে দক্ষতা প্রশিক্ষণ ও NSDA সনদ।')">
+@php
+  $pwaTheme = match ((string) ($site['theme_color'] ?? 'green')) {
+      'sky' => '#1f6fd6',
+      'red' => '#c8202f',
+      'purple' => '#6a1f8f',
+      default => '#0a7a4b',
+  };
+@endphp
+<meta name="theme-color" content="{{ $pwaTheme }}">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="{{ $site['name_bn'] ?? 'সুচনা SMTTI' }}">
+<link rel="manifest" href="{{ route('pwa.manifest') }}">
+<link rel="apple-touch-icon" href="/images/pwa/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -78,6 +93,7 @@
           <a href="{{ route('branches.index') }}" data-bn="আমাদের ব্রাঞ্চসমূহ" data-en="Our Branches">আমাদের ব্রাঞ্চসমূহ</a>
           <a href="{{ route('about') }}" data-bn="আমাদের সম্পর্কে" data-en="About Us">আমাদের সম্পর্কে</a>
           <a href="{{ route('contact') }}" data-bn="যোগাযোগ" data-en="Contact">যোগাযোগ</a>
+          <button type="button" data-pwa-menu-install data-bn="অ্যাপ ইনস্টল" data-en="Install app">অ্যাপ ইনস্টল</button>
           <div class="more-menu-sep"></div>
           <a href="{{ route('privacy') }}" data-bn="গোপনীয়তা নীতি" data-en="Privacy Policy">গোপনীয়তা নীতি</a>
           <a href="{{ route('terms') }}" data-bn="শর্তাবলী" data-en="Terms &amp; Conditions">শর্তাবলী</a>
@@ -270,6 +286,16 @@
 
 <script src="/js/site.js?v={{ $assetV('js/site.js') }}"></script>
 <script src="/js/anim.js?v={{ $assetV('js/anim.js') }}"></script>
+<script src="/js/pwa.js?v={{ $assetV('js/pwa.js') }}" defer></script>
+<script>
+document.querySelectorAll('[data-pwa-menu-install]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    if (window.SuchanaPwa && typeof window.SuchanaPwa.showInstallHelp === 'function') {
+      window.SuchanaPwa.showInstallHelp();
+    }
+  });
+});
+</script>
 @if (! empty($site['live_chat_script']))
 {!! $site['live_chat_script'] !!}
 @endif

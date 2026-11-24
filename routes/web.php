@@ -24,6 +24,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\PwaController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SupportController;
@@ -40,6 +41,18 @@ Route::get('/storage/{path}', function (string $path): BinaryFileResponse {
 })->where('path', '.*')->name('storage.fallback');
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/offline', [PwaController::class, 'offline'])->name('pwa.offline');
+Route::get('/sw.js', function (): BinaryFileResponse {
+    $path = public_path('sw.js');
+    abort_unless(is_file($path), 404);
+
+    return response()->file($path, [
+        'Content-Type' => 'application/javascript; charset=UTF-8',
+        'Cache-Control' => 'public, max-age=0, must-revalidate',
+        'Service-Worker-Allowed' => '/',
+    ]);
+})->name('pwa.sw');
 
 Route::controller(PublicController::class)->group(function () {
     Route::get('/', 'home')->name('home');
