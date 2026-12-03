@@ -1,0 +1,99 @@
+html:not([data-theme="dark"]) {
+  --bg: #f4f7f5;
+  --text: #172b3a;
+  --muted: #475c62;
+  --line: #d6e2dc;
+}
+
+body.site {
+  --portal-green: #145a40;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 2px 10px rgb(0 0 0 / 6%);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+body.site::before {
+  background: var(--portal-green);
+}
+
+.site .header {
+  background: var(--surface);
+  border-bottom: 3px solid var(--portal-green);
+  backdrop-filter: none;
+}
+
+.site .nav a,
+.site .btn,
+.site .hero-badge,
+.site .field :is(input, select, textarea) {
+  border-radius: var(--radius-sm);
+}
+
+.site .nav a {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.site .nav a:is(:hover, .active) {
+  background: var(--portal-green);
+  color: #fff;
+}
+
+.site .hero {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+body.site .hero-blob {
+  display: none;
+}
+
+.site .hero-badge {
+  transform: none;
+  background: var(--portal-green);
+}
+
+.site .hero-photo {
+  box-shadow: var(--shadow);
+}
+
+.site .hero-title {
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1.24;
+  letter-spacing: normal;
+}
+
+.site .section-title {
+  font-size: clamp(24px, 3vw, 36px);
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+.site :is(.branch-card, .staff-card, .notice-card, .form-card) {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.site .course-card {
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow);
+}
+
+.site .notice-card {
+  border-inline-start-color: var(--portal-green);
+}
+
+.site .notice-date {
+  font-size: 14px;
+}
+
+.site .footer {
+  background: #123c30;
+}
+
+.site .footer :is(.footer-list a, .footer-list button, .footer-desc, .footer-bottom) {
+  color: #d2e6dc;
+}

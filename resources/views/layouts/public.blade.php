@@ -28,6 +28,7 @@
 @php $assetV = fn ($p) => file_exists(public_path($p)) ? filemtime(public_path($p)) : time(); @endphp
 <link rel="stylesheet" href="/css/site.css?v={{ $assetV('css/site.css') }}">
 <link rel="stylesheet" href="/css/anim.css?v={{ $assetV('css/anim.css') }}">
+<link rel="stylesheet" href="/css/portal.css?v={{ $assetV('css/portal.css') }}">
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 @stack('head')
 </head>
