@@ -40,6 +40,8 @@ class PublicController extends Controller
 
     public function course(Course $course): View
     {
+        abort_unless($course->is_active, 404);
+
         $course->load('batches');
 
         return view('public.course', compact('course'));

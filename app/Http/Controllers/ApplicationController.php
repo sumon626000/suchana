@@ -10,6 +10,7 @@ use App\Models\Thana;
 use App\Services\TransactionalMailer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ApplicationController extends Controller
@@ -18,7 +19,10 @@ class ApplicationController extends Controller
     {
         $courses = Course::where('is_active', true)->orderBy('sort_order')->get();
         $districts = District::orderBy('name_en')->get();
-        $selectedCourse = $request->integer('course') ?: null;
+        $selectedCourse = Course::query()
+            ->whereKey($request->integer('course'))
+            ->where('is_active', true)
+            ->value('id');
 
         $thanasByDistrict = Thana::query()
             ->with('district')
@@ -32,7 +36,7 @@ class ApplicationController extends Controller
         $batches = Batch::query()
             ->with('course')
             ->where('is_active', true)
-            ->whereHas('course')
+            ->whereHas('course', fn ($query) => $query->where('is_active', true))
             ->orderBy('name_bn')
             ->get();
 
@@ -42,8 +46,11 @@ class ApplicationController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'course_id' => ['required', 'exists:courses,id'],
-            'batch_id' => ['nullable', 'exists:batches,id'],
+            'course_id' => ['required', Rule::exists('courses', 'id')->where('is_active', true)],
+            'batch_id' => [
+                'nullable',
+                Rule::exists('batches', 'id')->where('is_active', true)->where('course_id', $request->input('course_id')),
+            ],
             'full_name' => ['required', 'string', 'max:120'],
             'nid' => ['required', 'string', 'max:30'],
             'mobile' => ['required', 'regex:/^01[3-9]\d{8}$/'],
