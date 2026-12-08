@@ -54,6 +54,7 @@ class WhatsappLinkTest extends TestCase
         $home = $this->get(route('home'));
         $home->assertOk();
         $home->assertSee('https://wa.me/8801615723623', false);
+        $home->assertSee('images/whatsapp.svg', false);
         $home->assertSee('https://facebook.com/suchana', false);
         $home->assertDontSee('https://wa.me/01615723623', false);
     }

@@ -267,7 +267,7 @@ button.is-busy::after, .btn.is-busy::after{content:'…';margin-left:4px}
 .support-float{position:fixed;right:14px;bottom:18px;z-index:120;display:flex;flex-direction:column;gap:10px}
 .support-btn{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 8px 24px -6px rgba(0,0,0,.35);transition:transform .2s,background .2s;border:0;cursor:pointer}
 .support-btn:hover{transform:scale(1.08)}
-.support-btn svg{width:24px;height:24px}
+.support-btn svg,.support-btn img{width:28px;height:28px}
 .support-wa{background:#25d366}
 .support-fb{background:#1877f2}
 .support-yt{background:#ff0000}
