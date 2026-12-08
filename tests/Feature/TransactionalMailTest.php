@@ -115,10 +115,45 @@ class TransactionalMailTest extends TestCase
             ])
             ->assertRedirect();
 
+        $this->assertSame(9, $course->fresh()->seats_available);
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.applications.status', $application), ['status' => 'approved'])
+            ->assertRedirect();
+        $this->assertSame(9, $course->fresh()->seats_available);
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.applications.status', $application), ['status' => 'cancelled', 'rejection_reason' => 'Review complete'])
+            ->assertRedirect();
+        $this->assertSame(10, $course->fresh()->seats_available);
+        $this->assertSame('Review complete', $application->fresh()->rejection_reason);
+
         Mail::assertSent(SiteMessageMail::class, function (SiteMessageMail $mail) {
             return $mail->hasTo('applicant@example.com')
                 && str_contains($mail->subjectLine, 'অনুমোদিত');
         });
+    }
+
+    public function test_admin_cannot_approve_an_application_when_no_course_seats_remain(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $student = User::factory()->create(['role' => 'student', 'is_active' => true]);
+        $course = Course::create([
+            'name_bn' => 'Full Course', 'name_en' => 'Full Course', 'level' => 'Level 2',
+            'seats_total' => 1, 'seats_available' => 0, 'is_active' => true,
+        ]);
+        $application = Application::create([
+            'user_id' => $student->id, 'course_id' => $course->id, 'application_no' => 'APP-FULL-1',
+            'full_name' => 'Full Course Student', 'nid' => '123', 'mobile' => '01712345678',
+            'email' => 'full@example.test', 'district' => 'Dhaka', 'thana' => 'Mirpur',
+            'bank_name' => 'Bank', 'bank_account' => '1234', 'bank_branch' => 'Mirpur', 'status' => 'pending',
+        ]);
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.applications.status', $application), ['status' => 'approved'])
+            ->assertSessionHasErrors('status');
+
+        $this->assertSame('pending', $application->fresh()->status);
+        $this->assertSame(0, $course->fresh()->seats_available);
     }
 
     public function test_registration_sends_welcome_email(): void

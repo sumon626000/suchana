@@ -97,10 +97,7 @@ class ApplicationController extends Controller
     public function show(Request $request, Application $application): View
     {
         $user = $request->user();
-        $isOwner = $application->user_id === $user->id;
-        $isStaff = in_array($user->role, ['admin', 'trainer'], true);
-
-        if (! $isOwner && ! $isStaff) {
+        if ($application->user_id !== $user->id) {
             abort(403);
         }
 

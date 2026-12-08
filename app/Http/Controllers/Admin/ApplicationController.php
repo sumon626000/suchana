@@ -7,6 +7,8 @@ use App\Models\Application;
 use App\Services\TransactionalMailer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -79,21 +81,31 @@ class ApplicationController extends Controller
             'rejection_reason' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $old = $application->status;
+        [$old, $application] = DB::transaction(function () use ($application, $data, $request): array {
+            $application = Application::query()->lockForUpdate()->findOrFail($application->id);
+            $course = $application->course()->lockForUpdate()->firstOrFail();
+            $old = $application->status;
 
-        $application->status = $data['status'];
-        $application->rejection_reason = $data['status'] === 'cancelled' ? ($data['rejection_reason'] ?? null) : null;
-        $application->reviewed_by = $request->user()->id;
-        $application->reviewed_at = now();
-        $application->save();
+            if ($old !== 'approved' && $data['status'] === 'approved') {
+                if ($course->seats_available < 1) {
+                    throw ValidationException::withMessages([
+                        'status' => 'কোর্সে কোনো আসন খালি নেই।',
+                    ]);
+                }
 
-        $course = $application->course;
+                $course->decrement('seats_available');
+            } elseif ($old === 'approved' && $data['status'] !== 'approved') {
+                $course->increment('seats_available');
+            }
 
-        if ($old !== 'approved' && $data['status'] === 'approved' && $course && $course->seats_available > 0) {
-            $course->decrement('seats_available');
-        } elseif ($old === 'approved' && $data['status'] !== 'approved' && $course) {
-            $course->increment('seats_available');
-        }
+            $application->status = $data['status'];
+            $application->rejection_reason = $data['status'] === 'cancelled' ? ($data['rejection_reason'] ?? null) : null;
+            $application->reviewed_by = $request->user()->id;
+            $application->reviewed_at = now();
+            $application->save();
+
+            return [$old, $application];
+        });
 
         if ($old !== $data['status']) {
             app(TransactionalMailer::class)->applicationStatusChanged($application->fresh(['course']));
