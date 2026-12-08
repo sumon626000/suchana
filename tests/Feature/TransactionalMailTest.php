@@ -9,7 +9,9 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class TransactionalMailTest extends TestCase
@@ -19,6 +21,7 @@ class TransactionalMailTest extends TestCase
     public function test_application_submission_emails_student_and_admin(): void
     {
         Mail::fake();
+        Storage::fake('local');
 
         Setting::updateOrCreate(['key' => 'email'], ['value' => 'help@suchana.bd']);
         Settings::flush();
@@ -43,6 +46,19 @@ class TransactionalMailTest extends TestCase
 
         $this->actingAs($student)->post(route('applications.store'), [
             'course_id' => $course->id,
+            'full_name_bn' => 'Student', 'full_name_en' => 'STUDENT',
+            'father_name_bn' => 'Father', 'father_name_en' => 'FATHER',
+            'mother_name_bn' => 'Mother', 'mother_name_en' => 'MOTHER',
+            'date_of_birth' => '2000-01-01', 'gender' => 'male', 'has_disability' => '0',
+            'nationality' => 'Bangladeshi', 'religion' => 'Islam',
+            'present_village' => 'Village', 'present_post_office' => 'Post',
+            'present_upazila' => 'Upazila', 'present_district' => 'Dhaka',
+            'permanent_village' => 'Village', 'permanent_post_office' => 'Post',
+            'permanent_upazila' => 'Upazila', 'permanent_district' => 'Dhaka',
+            'last_education' => 'SSC', 'passing_year' => now()->year - 2, 'education_session' => '2022-2023',
+            'passport_photo' => UploadedFile::fake()->image('passport.png', 300, 300),
+            'signature_image' => UploadedFile::fake()->image('signature.png', 100, 80),
+            'nid_document' => UploadedFile::fake()->image('nid.png'),
             'full_name' => 'টেস্ট শিক্ষার্থী',
             'nid' => '1234567890',
             'mobile' => '01712345678',

@@ -14,6 +14,10 @@
           <label data-bn="আবেদন নম্বর" data-en="Application Number">আবেদন নম্বর <span class="req">*</span></label>
           <input name="application_no" value="{{ request('application_no') }}" placeholder="SMTTI-2026-00001" required>
         </div>
+        <div class="field">
+          <label>Mobile number used on the application <span class="req">*</span></label>
+          <input name="mobile" inputmode="numeric" autocomplete="tel" placeholder="01XXXXXXXXX" required>
+        </div>
         <div class="form-actions">
           <button class="btn btn-primary" type="submit" data-bn="খুঁজুন" data-en="Search">খুঁজুন</button>
         </div>
@@ -27,7 +31,6 @@
               <span class="badge badge-{{ $application->status }}">{{ $application->status }}</span>
             </div>
             <table class="mt-2" style="font-size:14px">
-              <tr><td class="muted" style="padding:4px 0">আবেদনকারী</td><td>{{ $application->full_name }}</td></tr>
               <tr><td class="muted" style="padding:4px 0">কোর্স</td><td>{{ $application->course->name_bn }}</td></tr>
               <tr><td class="muted" style="padding:4px 0">জমা দেওয়ার তারিখ</td><td>{{ $application->created_at->format('d M Y') }}</td></tr>
             </table>

@@ -8,6 +8,7 @@ use App\Services\TransactionalMailer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -38,6 +39,14 @@ class ApplicationController extends Controller
         $application->load(['user', 'course', 'batch', 'reviewer']);
 
         return view('admin.applications.show', compact('application'));
+    }
+
+    public function downloadDocument(Application $application, string $document): StreamedResponse
+    {
+        $path = $application->document_paths[$document] ?? null;
+        abort_unless(is_string($path) && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->download($path);
     }
 
     public function export(Request $request): StreamedResponse

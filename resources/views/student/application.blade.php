@@ -22,6 +22,17 @@
         <tr><td class="muted" style="padding:6px 0">বর্তমান অবস্থা</td><td><span class="badge badge-{{ $application->status }}">{{ $application->status }}</span></td></tr>
       </table>
 
+      @if ($application->document_paths)
+        <div class="mt-3">
+          <strong>Submitted documents</strong>
+          @foreach (['passport_photo' => 'Passport photo', 'signature_image' => 'Signature', 'nid_document' => 'NID scan', 'birth_registration_document' => 'Birth registration scan'] as $key => $label)
+            @if (isset($application->document_paths[$key]))
+              <div><a href="{{ route('applications.documents.student-download', [$application, $key]) }}">{{ $label }}</a></div>
+            @endif
+          @endforeach
+        </div>
+      @endif
+
       @if ($application->status === 'pending')
         <div class="alert alert-success mt-3">আপনার আবেদন যাচাইয়ের অপেক্ষায় আছে। ৭–১৪ কর্মদিবসের মধ্যে SMS/ফোনে যোগাযোগ করা হবে।</div>
       @elseif ($application->status === 'verified')

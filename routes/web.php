@@ -68,7 +68,7 @@ Route::controller(PublicController::class)->group(function () {
 });
 
 Route::get('/track', [ApplicationController::class, 'trackForm'])->name('track');
-Route::post('/track', [ApplicationController::class, 'track'])->name('track.post');
+Route::post('/track', [ApplicationController::class, 'track'])->middleware('throttle:5,1')->name('track.post');
 
 Route::post('/support', [SupportController::class, 'store'])->name('support.store');
 
@@ -119,6 +119,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/applications', [AdminApplicationController::class, 'index'])->name('applications.index');
         Route::get('/applications/export', [AdminApplicationController::class, 'export'])->name('applications.export');
         Route::get('/applications/{application}', [AdminApplicationController::class, 'show'])->name('applications.show');
+        Route::get('/applications/{application}/documents/{document}', [AdminApplicationController::class, 'downloadDocument'])
+            ->where('document', 'passport_photo|signature_image|nid_document|birth_registration_document')
+            ->name('applications.documents.download');
         Route::post('/applications/{application}/status', [AdminApplicationController::class, 'updateStatus'])->name('applications.status');
 
         Route::get('/students', [AdminStudentController::class, 'index'])->name('students.index');
@@ -166,6 +169,9 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:student')->name('applications.store');
     Route::get('/applications/{application}', [ApplicationController::class, 'show'])
         ->name('applications.show');
+    Route::get('/applications/{application}/documents/{document}', [ApplicationController::class, 'downloadDocument'])
+        ->where('document', 'passport_photo|signature_image|nid_document|birth_registration_document')
+        ->name('applications.documents.student-download');
 
     Route::get('/student', [StudentController::class, 'dashboard'])
         ->middleware('role:student')->name('student.dashboard');

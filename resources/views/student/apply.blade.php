@@ -9,7 +9,7 @@
       <h1 class="section-title" style="font-size:30px" data-bn="ভর্তির আবেদন" data-en="Admission Application">ভর্তির আবেদন</h1>
       <p class="muted" data-bn="সব তথ্য সঠিকভাবে পূরণ করুন। জমা দেওয়ার পর একটি ইউনিক আবেদন নম্বর পাবেন।" data-en="Fill in all fields correctly. You will receive a unique application number after submission.">সব তথ্য সঠিকভাবে পূরণ করুন। জমা দেওয়ার পরে একটি ইউনিক আবেদন নম্বর পাবেন।</p>
 
-      <form method="POST" action="{{ route('applications.store') }}" class="mt-3">
+      <form method="POST" action="{{ route('applications.store') }}" class="mt-3" enctype="multipart/form-data">
         @csrf
 
         <h3 class="form-step-title" style="font-size:17px;font-weight:700;margin-bottom:12px" data-bn="১. কোর্স ও ব্যাচ" data-en="1. Course & Batch">১. কোর্স ও ব্যাচ</h3>
@@ -39,7 +39,25 @@
         </div>
         <div class="field">
           <label data-bn="জাতীয় পরিচয়পত্র (NID) নম্বর" data-en="NID Number">জাতীয় পরিচয়পত্র (NID) নম্বর <span class="req">*</span></label>
-          <input name="nid" value="{{ old('nid') }}" required>
+          <input name="nid" value="{{ old('nid') }}">
+        </div>
+        <div class="form-grid two">
+          <div class="field"><label>Applicant name in Bangla <span class="req">*</span></label><input name="full_name_bn" value="{{ old('full_name_bn') }}" required></div>
+          <div class="field"><label>Applicant name in English (capital letters) <span class="req">*</span></label><input name="full_name_en" value="{{ old('full_name_en') }}" required style="text-transform:uppercase"></div>
+          <div class="field"><label>Father's name in Bangla <span class="req">*</span></label><input name="father_name_bn" value="{{ old('father_name_bn') }}" required></div>
+          <div class="field"><label>Father's name in English <span class="req">*</span></label><input name="father_name_en" value="{{ old('father_name_en') }}" required style="text-transform:uppercase"></div>
+          <div class="field"><label>Mother's name in Bangla <span class="req">*</span></label><input name="mother_name_bn" value="{{ old('mother_name_bn') }}" required></div>
+          <div class="field"><label>Mother's name in English <span class="req">*</span></label><input name="mother_name_en" value="{{ old('mother_name_en') }}" required style="text-transform:uppercase"></div>
+          <div class="field"><label>Birth registration number</label><input name="birth_registration" value="{{ old('birth_registration') }}"></div>
+          <div class="field"><label>Date of birth <span class="req">*</span></label><input name="date_of_birth" type="date" value="{{ old('date_of_birth') }}" required max="{{ now()->subDay()->toDateString() }}"></div>
+          <div class="field"><label>Blood group</label><select name="blood_group"><option value="">Select</option>@foreach(['A+','A-','B+','B-','AB+','AB-','O+','O-'] as $group)<option value="{{ $group }}" @selected(old('blood_group') === $group)>{{ $group }}</option>@endforeach</select></div>
+          <div class="field"><label>Gender <span class="req">*</span></label><select name="gender" required><option value="">Select</option><option value="male">Male</option><option value="female">Female</option><option value="third_gender">Third gender</option></select></div>
+          <div class="field"><label>Disability <span class="req">*</span></label><select name="has_disability" required><option value="">Select</option><option value="1">Yes</option><option value="0">No</option></select></div>
+          <div class="field"><label>Nationality <span class="req">*</span></label><input name="nationality" value="{{ old('nationality', 'Bangladeshi') }}" required></div>
+          <div class="field"><label>Religion <span class="req">*</span></label><input name="religion" value="{{ old('religion') }}" required></div>
+          <div class="field"><label>Last education <span class="req">*</span></label><input name="last_education" value="{{ old('last_education') }}" required></div>
+          <div class="field"><label>Passing year <span class="req">*</span></label><input name="passing_year" type="number" min="1950" max="{{ now()->year }}" value="{{ old('passing_year') }}" required></div>
+          <div class="field"><label>Education session <span class="req">*</span></label><input name="education_session" value="{{ old('education_session') }}" required></div>
         </div>
         <div class="field">
           <label data-bn="মোবাইল নম্বর" data-en="Mobile Number">মোবাইল নম্বর <span class="req">*</span></label>
@@ -81,6 +99,25 @@
           <input name="bank_branch" value="{{ old('bank_branch') }}" required>
         </div>
 
+        <h3>Present address</h3>
+        <div class="form-grid two">
+          <div class="field"><label>Village <span class="req">*</span></label><input name="present_village" value="{{ old('present_village') }}" required></div>
+          <div class="field"><label>Post office <span class="req">*</span></label><input name="present_post_office" value="{{ old('present_post_office') }}" required></div>
+          <div class="field"><label>Upazila <span class="req">*</span></label><input name="present_upazila" value="{{ old('present_upazila') }}" required></div>
+          <div class="field"><label>District <span class="req">*</span></label><input name="present_district" value="{{ old('present_district') }}" required></div>
+        </div>
+        <h3>Permanent address</h3>
+        <div class="form-grid two">
+          <div class="field"><label>Village <span class="req">*</span></label><input name="permanent_village" value="{{ old('permanent_village') }}" required></div>
+          <div class="field"><label>Post office <span class="req">*</span></label><input name="permanent_post_office" value="{{ old('permanent_post_office') }}" required></div>
+          <div class="field"><label>Upazila <span class="req">*</span></label><input name="permanent_upazila" value="{{ old('permanent_upazila') }}" required></div>
+          <div class="field"><label>District <span class="req">*</span></label><input name="permanent_district" value="{{ old('permanent_district') }}" required></div>
+        </div>
+        <h3>Required documents</h3>
+        <div class="field"><label>Passport photo (exactly 300 × 300 px) <span class="req">*</span></label><input type="file" name="passport_photo" accept="image/jpeg,image/png" required><small>JPG/PNG, max 5 MB</small></div>
+        <div class="field"><label>Signature (exactly 100 × 80 px) <span class="req">*</span></label><input type="file" name="signature_image" accept="image/jpeg,image/png" required><small>JPG/PNG, max 2 MB</small></div>
+        <div class="field"><label>NID scan</label><input type="file" name="nid_document" accept="image/jpeg,image/png,application/pdf"><small>JPG/PNG/PDF, max 5 MB. Upload this or the birth registration scan.</small></div>
+        <div class="field"><label>Birth registration scan</label><input type="file" name="birth_registration_document" accept="image/jpeg,image/png,application/pdf"><small>JPG/PNG/PDF, max 5 MB. Upload this or the NID scan.</small></div>
         <div class="field" style="display:flex;gap:10px;align-items:flex-start;margin-top:8px">
           <input type="checkbox" name="consent" value="1" id="consent" style="width:18px;height:18px;margin-top:4px" @checked(old('consent')) required>
           <label for="consent" style="margin:0;font-weight:500" data-bn="আমি নিশ্চিত করছি যে উপরের সব তথ্য সত্য এবং শর্তাবলীতে সম্মত আছি।" data-en="I confirm all information above is true and I agree to the terms.">আমি নিশ্চিত করছি যে উপরের সব তথ্য সত্য এবং শর্তাবলীতে সম্মত আছি।</label>
