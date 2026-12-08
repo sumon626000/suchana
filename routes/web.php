@@ -191,7 +191,11 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:student')->name('attendance.scan');
     Route::post('/attendance/scan', [AttendanceController::class, 'scanStore'])
         ->middleware('role:student')->name('attendance.scan.store');
+    Route::get('/trainer/attendance/report', [AttendanceController::class, 'report'])
+        ->middleware('role:trainer')->name('trainer.attendance.report');
+    Route::get('/trainer/attendance/export', [AttendanceController::class, 'export'])
+        ->middleware('role:trainer')->name('trainer.attendance.export');
 
-    Route::get('/trainer', fn () => view('trainer.dashboard'))
+    Route::get('/trainer', [AttendanceController::class, 'trainerDashboard'])
         ->middleware('role:trainer')->name('trainer.dashboard');
 });

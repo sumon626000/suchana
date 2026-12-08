@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class BatchController extends Controller
@@ -21,7 +22,7 @@ class BatchController extends Controller
 
     public function create(): View
     {
-        return view('admin.batches.form', $this->formData(new Batch()));
+        return view('admin.batches.form', $this->formData(new Batch));
     }
 
     public function store(Request $request): RedirectResponse
@@ -55,7 +56,7 @@ class BatchController extends Controller
         return [
             'batch' => $batch,
             'courses' => Course::orderBy('sort_order')->get(),
-            'trainers' => User::where('role', 'trainer')->orderBy('name')->get(),
+            'trainers' => User::where('role', 'trainer')->where('is_active', true)->orderBy('name')->get(),
         ];
     }
 
@@ -63,7 +64,10 @@ class BatchController extends Controller
     {
         $data = $request->validate([
             'course_id' => ['required', 'exists:courses,id'],
-            'trainer_id' => ['nullable', 'exists:users,id'],
+            'trainer_id' => [
+                'nullable',
+                Rule::exists('users', 'id')->where('role', 'trainer')->where('is_active', true),
+            ],
             'name_bn' => ['required', 'string', 'max:80'],
             'name_en' => ['required', 'string', 'max:80'],
             'time_bn' => ['nullable', 'string', 'max:120'],

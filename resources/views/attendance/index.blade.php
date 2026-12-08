@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.public')
 @section('title', 'উপস্থিতি')
 @section('subtitle', $date)
 
@@ -27,8 +27,10 @@
       <input type="date" name="date" value="{{ $date }}" onchange="this.form.submit()">
     </div>
     <button class="btn btn-outline btn-sm" type="submit">দেখুন</button>
-    <a href="{{ route('admin.attendance.report') }}" class="btn btn-outline btn-sm">রিপোর্ট</a>
-    <a href="{{ route('attendance.qr', ['course' => $courseId, 'batch' => $batchId, 'date' => $date]) }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">QR কোড</a>
+    <a href="{{ route('trainer.attendance.report', ['course' => $courseId, 'batch' => $batchId]) }}" class="btn btn-outline btn-sm">রিপোর্ট</a>
+    @if ($date === today()->toDateString() && $batchId)
+      <a href="{{ route('attendance.qr', ['course' => $courseId, 'batch' => $batchId, 'date' => $date]) }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">QR কোড</a>
+    @endif
   </div>
   <p class="muted" style="font-size:12px;margin-top:8px">QR কোড শিক্ষার্থীদের দেখান — তারা স্ক্যান করে নিজেই উপস্থিতি দিতে পারবে (একই দিনে একবারের বেশি নয়)।</p>
 </form>

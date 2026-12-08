@@ -1,15 +1,26 @@
-@extends('layouts.admin')
+@extends($isTrainerReport ? 'layouts.public' : 'layouts.admin')
 @section('title', 'উপস্থিতি রিপোর্ট')
 
 @section('content')
-<form method="GET" action="{{ route('admin.attendance.report') }}" class="card" style="margin-bottom:14px">
+<form method="GET" action="{{ $isTrainerReport ? route('trainer.attendance.report') : route('admin.attendance.report') }}" class="card" style="margin-bottom:14px">
   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    @unless ($isTrainerReport)
     <div class="field" style="margin:0;min-width:200px">
       <label>কোর্স</label>
       <select name="course">
         <option value="">সব কোর্স</option>
         @foreach ($courses as $c)
           <option value="{{ $c->id }}" @selected($courseId == $c->id)>{{ $c->name_bn }}</option>
+        @endforeach
+      </select>
+    </div>
+    @endunless
+    <div class="field" style="margin:0;min-width:180px">
+      <label>ব্যাচ</label>
+      <select name="batch" @required($isTrainerReport)>
+        <option value="">সব ব্যাচ</option>
+        @foreach ($batches as $batch)
+          <option value="{{ $batch->id }}" @selected($batchId == $batch->id)>{{ $batch->name_bn }}</option>
         @endforeach
       </select>
     </div>
@@ -26,7 +37,7 @@
 </form>
 
 <div style="display:flex;gap:8px;margin-bottom:10px">
-  <a href="{{ route('admin.attendance.export', request()->only(['course','from','to'])) }}" class="btn btn-outline btn-sm">CSV এক্সপোর্ট</a>
+  <a href="{{ $isTrainerReport ? route('trainer.attendance.export', request()->only(['course','batch','from','to'])) : route('admin.attendance.export', request()->only(['course','batch','from','to'])) }}" class="btn btn-outline btn-sm">CSV এক্সপোর্ট</a>
   <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">প্রিন্ট / PDF</button>
 </div>
 
