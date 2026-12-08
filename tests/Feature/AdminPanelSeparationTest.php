@@ -137,6 +137,33 @@ class AdminPanelSeparationTest extends TestCase
         $this->get(route('admin.dashboard'))->assertOk();
     }
 
+    public function test_student_and_admin_login_attempts_are_rate_limited(): void
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.42']);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post(route('login'), ['login' => 'unknown-user', 'password' => 'incorrect'])
+                ->assertSessionHasErrors('login');
+        }
+
+        $this->post(route('login'), ['login' => 'unknown-user', 'password' => 'incorrect'])
+            ->assertTooManyRequests();
+
+    }
+
+    public function test_admin_login_attempts_are_rate_limited(): void
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.43']);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post(route('admin.login'), ['login' => 'unknown-user', 'password' => 'incorrect'])
+                ->assertSessionHasErrors('login');
+        }
+
+        $this->post(route('admin.login'), ['login' => 'unknown-user', 'password' => 'incorrect'])
+            ->assertTooManyRequests();
+    }
+
     public function test_public_site_shows_student_menu_not_admin_chip_when_only_admin_logged_in(): void
     {
         $admin = User::factory()->create([
